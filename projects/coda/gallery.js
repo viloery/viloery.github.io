@@ -11,17 +11,6 @@
     button.title=label;
   };
   const pressed=(el,state)=>el.setAttribute("aria-pressed",String(state));
-  const root=document.documentElement;
-  function theme(dark) {
-    root.dataset.theme=dark?"dark":"light";
-    icon(by("theme"),dark?"sun":"moon",dark?"切换浅色模式":"切换深色模式");
-  }
-  try { theme(localStorage.getItem("journal-mode")==="dark"); } catch {theme(false);}
-  by("theme").onclick=()=>{
-    theme(root.dataset.theme!=="dark");
-    try {localStorage.setItem("journal-mode",root.dataset.theme);} catch {}
-  };
-  if (location.pathname.startsWith("/projects/coda/")) by("brand").href="/projects/";
   const showMessage = text => {
     by("message").textContent=text;
     by("message").hidden=!text;
@@ -145,9 +134,9 @@
   window.addEventListener("pointerup",release);
   window.addEventListener("pointercancel",release);
   document.addEventListener("keydown",e=>{
-    if (e.altKey||e.ctrlKey||e.metaKey) return;
+    if (e.altKey||e.ctrlKey||e.metaKey||document.querySelector("dialog[open]")) return;
+    if (e.target.closest("input, textarea, select, [contenteditable]")) return;
     if (e.key==="Escape"&&player.classList.contains("expanded")) return full();
-    if (e.target===slider) return;
     if (e.code==="Space" && e.target===document.body){e.preventDefault();toggle();}
     if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
       e.preventDefault();step(e.key==="ArrowLeft"?-1:1);
